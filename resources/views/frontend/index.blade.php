@@ -16,7 +16,8 @@
                                 <img alt="{{ $banner->title ?? 'Banner' }}" class="w-full h-full object-cover md:hidden"
                                     src="{{ asset('storage/' . $banner->mobile_image_path) }}">
                                 <!-- Imagen para Escritorio (Pantallas de 768px a más) -->
-                                <img alt="{{ $banner->title ?? 'Banner' }}" class="w-full h-full object-cover hidden md:block"
+                                <img alt="{{ $banner->title ?? 'Banner' }}"
+                                    class="w-full h-full object-cover hidden md:block"
                                     src="{{ asset('storage/' . $banner->image_path) }}">
                             @else
                                 <img alt="{{ $banner->title ?? 'Banner' }}" class="w-full h-full object-cover"
@@ -579,7 +580,7 @@
                 setInterval(() => {
                     currentSlide = (currentSlide + 1) % slidesCount;
                     moveSlider(currentSlide, slidesCount);
-                }, 8000);
+                }, 3000);
             }
         }
 
@@ -601,7 +602,9 @@
                 return;
             }
             if (!/^\+?[0-9]{7,15}$/.test(phone)) {
-                showToast('El número de teléfono no es válido (ingrese entre 7 y 15 dígitos sin letras ni símbolos).', 'warning');
+                showToast(
+                    'El número de teléfono no es válido (ingrese entre 7 y 15 dígitos sin letras ni símbolos).',
+                    'warning');
                 return;
             }
             if (message.length < 10) {
@@ -619,7 +622,9 @@
                 })
                 .then(res => {
                     if (!res.ok) {
-                        return res.json().then(err => { throw err; });
+                        return res.json().then(err => {
+                            throw err;
+                        });
                     }
                     return res.json();
                 })

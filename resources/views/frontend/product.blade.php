@@ -79,7 +79,7 @@
                 <div class="font-body-lg text-body-lg text-secondary leading-relaxed">
                     {!! $product->description !!}
                 </div>
-                
+
                 @if($product->delivery_time)
                     <div class="flex items-center gap-4 py-4 border-y border-surface-container">
                         <div class="flex items-center gap-2">
@@ -96,9 +96,9 @@
                     <span class="font-label-sm text-label-sm text-on-surface uppercase tracking-wider mb-4 block">Acabado / Color Seleccionado</span>
                     <div class="flex flex-wrap gap-4">
                         @foreach($product->colors as $index => $color)
-                            <button onclick="selectColor('{{ $color['name'] }}', this)" 
-                                    class="color-selector-btn w-10 h-10 rounded-full border border-outline-variant transition-all {{ $index === 0 ? 'ring-2 ring-primary ring-offset-2' : 'hover:ring-2 hover:ring-outline hover:ring-offset-2' }}" 
-                                    style="background-color: {{ $color['hex'] }};" 
+                            <button onclick="selectColor('{{ $color['name'] }}', this)"
+                                    class="color-selector-btn w-10 h-10 rounded-full border border-outline-variant transition-all {{ $index === 0 ? 'ring-2 ring-primary ring-offset-2' : 'hover:ring-2 hover:ring-outline hover:ring-offset-2' }}"
+                                    style="background-color: {{ $color['hex'] }};"
                                     title="{{ $color['name'] }}">
                             </button>
                         @endforeach
@@ -158,8 +158,8 @@
             <div class="grid grid-cols-2 md:grid-cols-4 gap-gutter">
                 @foreach($relatedProducts as $related)
                     @php
-                        $relatedImage = $related->hasMedia('products') 
-                            ? $related->getFirstMediaUrl('products') 
+                        $relatedImage = $related->hasMedia('products')
+                            ? $related->getFirstMediaUrl('products')
                             : 'https://placehold.co/400x500';
                     @endphp
                     <div class="group cursor-pointer" onclick="window.location.href='{{ route('product.detail', $related->slug) }}'">
@@ -198,14 +198,14 @@
     if (images.length === 0) {
         images.push('https://placehold.co/800x600?text=Sin+Imagen');
     }
-    
+
     let currentImageIndex = 0;
-    
+
     function updateGallery(index) {
         currentImageIndex = index;
         const mainImage = document.getElementById('main-image');
         mainImage.style.backgroundImage = `url('${images[currentImageIndex]}')`;
-        
+
         // Thumbnails active state
         const thumbs = document.querySelectorAll('.thumb-btn');
         thumbs.forEach((thumb, idx) => {
@@ -215,7 +215,7 @@
                 thumb.classList.remove('active-thumb');
             }
         });
-        
+
         // Dots active state
         const dots = document.querySelectorAll('.gallery-dot');
         dots.forEach((dot, idx) => {
@@ -228,12 +228,12 @@
             }
         });
     }
-    
+
     function nextImage() {
         let nextIndex = (currentImageIndex + 1) % images.length;
         updateGallery(nextIndex);
     }
-    
+
     function prevImage() {
         let prevIndex = (currentImageIndex - 1 + images.length) % images.length;
         updateGallery(prevIndex);
@@ -271,16 +271,27 @@
         const name = "{{ addslashes($product->name) }}";
         const price = {{ $product->promo_price ?? $product->price ?? 0 }};
         const mainImage = "{{ $firstImageUrl }}";
-        
+
         Cart.addItem(id, name, price, mainImage, selectedColor);
     }
 
-    // Consult WhatsApp with Color Metadata
+    // Consult WhatsApp with Color Metadata, Product Link and Image Link
     function consultWhatsApp() {
-        const productName = "{{ rawurlencode($product->name) }}";
-        const colorText = encodeURIComponent(selectedColor);
-        const message = `Hola {{ addslashes($company->name) }}, deseo consultar por el producto ${productName} en color ${colorText}.`;
-        const whatsappUrl = `https://wa.me/{{ $company->whatsapp_phone ?? '51987654321' }}?text=${encodeURIComponent(message)}`;
+        const productName = "{{ addslashes($product->name) }}";
+        const productUrl = "{{ url()->current() }}";
+        const imageUrl = "{{ $firstImageUrl }}";
+
+        let message = `Hola {{ addslashes($company->name) }}, deseo consultar por el producto: *${productName}*`;
+        if (selectedColor) {
+            message += `\n• Acabado/Color: ${selectedColor}`;
+        }
+        message += `\n\n🔗 *Link del Producto:* ${productUrl}`;
+        // if (imageUrl && !imageUrl.includes('placehold.co')) {
+        //     message += `\n🖼️ *Imagen:* ${imageUrl}`;
+        // }
+
+        const cleanPhone = "{{ preg_replace('/[^0-9]/', '', $company->whatsapp_phone ?? $company->phone ?? '51987654321') }}";
+        const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
         window.open(whatsappUrl, '_blank');
     }
 </script>

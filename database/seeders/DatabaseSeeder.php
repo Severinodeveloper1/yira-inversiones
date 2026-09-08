@@ -19,14 +19,15 @@ class DatabaseSeeder extends Seeder
 
         // User::factory(10)->create();
 
-        User::firstOrCreate(
+        $admin = User::firstOrCreate(
             ['email' => 'admin@yiraespacios.com'],
             [
                 'name' => 'Administrador',
-                'password' => bcrypt('password'),
+                'password' => 'password',
                 'email_verified_at' => now(),
             ]
         );
+        $admin->assignRole('super_admin');
 
         \App\Models\Setting::firstOrCreate(
             ['id' => 1],

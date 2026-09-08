@@ -47,6 +47,7 @@ class AdminPanelProvider extends PanelProvider
             ->plugins([
                 \BezhanSalleh\FilamentShield\FilamentShieldPlugin::make()
                     ->navigationGroup('Administración'),
+                \JeffersonGoncalves\Filament\Pixel\PixelPlugin::make(),
             ])
             ->middleware([
                 EncryptCookies::class,

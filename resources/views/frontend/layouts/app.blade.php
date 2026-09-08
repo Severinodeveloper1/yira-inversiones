@@ -2,6 +2,7 @@
 <html class="light" lang="es">
 
 <head>
+    @include('pixel::script')
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -388,6 +389,17 @@
         </a>
     @endif
 
+    <!-- Subtle Cookie Consent Notice -->
+    <div id="cookie-consent-banner" class="fixed bottom-4 left-4 sm:left-6 z-40 max-w-[calc(100%-2rem)] sm:max-w-sm bg-white/95 backdrop-blur-md border border-outline/15 p-3.5 rounded-lg shadow-lg text-xs text-secondary flex items-center justify-between gap-3 transition-all duration-300 opacity-0 translate-y-4 pointer-events-none hidden">
+        <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-primary text-base shrink-0" translate="no">cookie</span>
+            <span>Usamos cookies para mejorar tu experiencia. <a href="{{ route('policies') }}" class="underline hover:text-primary transition-colors">Más info</a>.</span>
+        </div>
+        <button onclick="acceptCookies()" class="px-3 py-1 bg-primary text-white text-[11px] font-semibold rounded hover:bg-primary-container transition-colors shrink-0">
+            Aceptar
+        </button>
+    </div>
+
     <!-- Mobile Menu Overlay -->
     <div id="mobile-menu-overlay"
         class="fixed inset-0 bg-on-surface/20 backdrop-blur-sm z-[60] hidden transition-opacity duration-300 opacity-0"
@@ -598,10 +610,10 @@
                 container.className = 'fixed bottom-6 right-6 z-[9999] flex flex-col gap-3 pointer-events-none max-w-sm w-full px-4';
                 document.body.appendChild(container);
             }
-            
+
             const toast = document.createElement('div');
             toast.className = 'p-4 rounded-lg shadow-lg text-white pointer-events-auto flex items-center justify-between gap-3 transition-all duration-300 transform translate-y-2 opacity-0';
-            
+
             if (type === 'success') {
                 toast.classList.add('bg-primary');
             } else if (type === 'error') {
@@ -611,12 +623,12 @@
             } else {
                 toast.classList.add('bg-slate-800');
             }
-            
+
             let icon = 'info';
             if (type === 'success') icon = 'check_circle';
             if (type === 'error') icon = 'error';
             if (type === 'warning') icon = 'warning';
-            
+
             toast.innerHTML = `
                 <div class="flex items-center gap-2.5">
                     <span class="material-symbols-outlined notranslate" translate="no">${icon}</span>
@@ -626,14 +638,14 @@
                     <span class="material-symbols-outlined text-sm notranslate" translate="no">close</span>
                 </button>
             `;
-            
+
             container.appendChild(toast);
-            
+
             // Force reflow
             toast.offsetHeight;
-            
+
             toast.classList.remove('translate-y-2', 'opacity-0');
-            
+
             setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-y-2');
                 setTimeout(() => {
@@ -648,13 +660,13 @@
         function showCustomDialog(message, title = 'Atención', callback = null) {
             document.getElementById('custom-dialog-title').innerText = title;
             document.getElementById('custom-dialog-message').innerText = message;
-            
+
             const modal = document.getElementById('custom-dialog-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            
+
             customDialogCallback = callback;
-            
+
             const okBtn = document.getElementById('custom-dialog-ok-btn');
             if (okBtn) okBtn.focus();
         }
@@ -663,7 +675,7 @@
             const modal = document.getElementById('custom-dialog-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
-            
+
             if (customDialogCallback && typeof customDialogCallback === 'function') {
                 customDialogCallback();
                 customDialogCallback = null;
@@ -971,6 +983,9 @@
                 });
             }
 
+            // Cookie consent banner logic
+            checkCookieConsent();
+
             // Proteger íconos de Material Symbols de la traducción del navegador.
             // Los traductores (Google Translate, etc.) convierten "picture_as_pdf" → "imagen_como_pdf"
             // rompiendo la fuente de íconos. translate="no" evita esto globalmente.
@@ -979,6 +994,28 @@
                 el.classList.add('notranslate');
             });
         });
+
+        function checkCookieConsent() {
+            const consent = localStorage.getItem('yira_cookie_consent');
+            const banner = document.getElementById('cookie-consent-banner');
+            if (!consent && banner) {
+                banner.classList.remove('hidden');
+                setTimeout(() => {
+                    banner.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+                }, 200);
+            }
+        }
+
+        function acceptCookies() {
+            localStorage.setItem('yira_cookie_consent', 'accepted');
+            const banner = document.getElementById('cookie-consent-banner');
+            if (banner) {
+                banner.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+                setTimeout(() => {
+                    banner.classList.add('hidden');
+                }, 300);
+            }
+        }
     </script>
     @yield('scripts')
 </body>

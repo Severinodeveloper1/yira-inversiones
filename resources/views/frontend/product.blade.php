@@ -1,6 +1,18 @@
 @extends('frontend.layouts.app')
+@php
+    $productMedia = $product->getMedia('products');
+    $ogImage = $productMedia->count() > 0 ? $productMedia->first()->getUrl() : asset('img/LOGO_FONDO_ROJO.png');
+    $cleanDesc = \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($product->description))), 155);
+    if (empty($cleanDesc)) {
+        $cleanDesc = 'Compre ' . $product->name . ' en Yira Inversiones. Mobiliario de alta calidad para hogar y oficina en Lima, Perú.';
+    }
+@endphp
 
 @section('title', $product->name . ' | Yira Inversiones')
+@section('meta_description', $cleanDesc)
+@section('canonical', route('product.detail', $product->slug))
+@section('meta_robots', 'index, follow')
+@section('meta_image', $ogImage)
 
 @section('content')
 <main class="pt-12 pb-24 max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">

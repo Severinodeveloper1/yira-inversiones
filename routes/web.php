@@ -2,7 +2,9 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\SitemapController;
 
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/', [PageController::class, 'index'])->name('home');
 Route::get('/nosotros', [PageController::class, 'nosotros'])->name('nosotros');
 Route::get('/tienda', [PageController::class, 'tienda'])->name('tienda');

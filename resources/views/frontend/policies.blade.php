@@ -1,6 +1,9 @@
 @extends('frontend.layouts.app')
 
 @section('title', 'Políticas Generales y Términos | Yira Inversiones')
+@section('meta_description', 'Políticas oficiales de envío, garantía, devoluciones y términos legales del servicio en Yira Inversiones.')
+@section('canonical', route('policies'))
+@section('meta_robots', 'index, follow')
 
 @section('content')
 <main class="pt-12 pb-24 max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">

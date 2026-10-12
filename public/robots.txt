@@ -1,2 +1,12 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin/
+Disallow: /clientes/
+Disallow: /carrito
+Disallow: /checkout
+Disallow: /pedidos/
+Disallow: /login
+Disallow: /logout-customer
+Disallow: /*?*search=
+
+Sitemap: https://yiraespacios.com/sitemap.xml

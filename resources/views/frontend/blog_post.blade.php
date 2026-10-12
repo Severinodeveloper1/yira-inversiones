@@ -1,6 +1,15 @@
 @extends('frontend.layouts.app')
 
+@php
+    $postImg = $post->image_path ? asset('storage/' . $post->image_path) : asset('img/LOGO_FONDO_ROJO.png');
+    $cleanExcerpt = \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($post->content))), 155);
+@endphp
+
 @section('title', $post->title . ' | Blog Yira Inversiones')
+@section('meta_description', $cleanExcerpt)
+@section('canonical', route('blog.detail', $post->slug))
+@section('meta_robots', 'index, follow')
+@section('meta_image', $postImg)
 
 @section('content')
 <main class="pt-12 pb-24 max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">

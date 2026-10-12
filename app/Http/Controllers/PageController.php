@@ -10,13 +10,15 @@ use App\Mail\QuoteConfirmationMail;
 use App\Mail\QuoteReceivedAdminMail;
 use App\Models\Banner;
 use App\Models\Category;
-use App\Models\PageBanner;
-use App\Models\Product;
-use App\Models\Post;
 use App\Models\Claim;
+use App\Models\Customer;
 use App\Models\Faq;
-use App\Models\Policy;
 use App\Models\Order;
+use App\Models\PageBanner;
+use App\Models\Policy;
+use App\Models\Post;
+use App\Models\Product;
+use App\Models\Quote;
 use App\Models\Setting;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -48,6 +50,7 @@ class PageController extends Controller
     public function nosotros()
     {
         $pageBanners = PageBanner::forPage('nosotros');
+
         return view('frontend.nosotros', compact('pageBanners'));
     }
 
@@ -62,8 +65,8 @@ class PageController extends Controller
             });
         }
 
-        // Filter by Line of Business Type (Hogar / Oficina)
-        if ($request->has('type') && in_array($request->type, ['hogar', 'oficina'])) {
+        // Filter by Line of Business Type (Hogar / Oficina / Negocio)
+        if ($request->has('type') && in_array($request->type, ['hogar', 'oficina', 'negocio'])) {
             $query->whereHas('category', function ($q) use ($request) {
                 $q->where('type', $request->type);
             });
@@ -71,18 +74,43 @@ class PageController extends Controller
 
         // Search by Product name or Category name
         if ($request->has('search') && filled($request->search)) {
-            $searchTerm = '%' . $request->search . '%';
+            $searchTerm = '%'.$request->search.'%';
             $query->where(function ($q) use ($searchTerm) {
                 $q->where('name', 'like', $searchTerm)
                     ->orWhere('description', 'like', $searchTerm);
             });
         }
 
-        $products   = $query->paginate(12)->withQueryString();
+        $products = $query->paginate(12)->withQueryString();
         $categories = Category::all();
         $pageBanners = PageBanner::forPage('tienda');
 
-        return view('frontend.tienda', compact('products', 'categories', 'pageBanners'));
+        // ── Resolución de Canonical y Robots para SEO ─────────
+        $activeCategory = null;
+        if ($request->filled('category')) {
+            $canonicalUrl = route('tienda', ['category' => $request->category]);
+            $activeCategory = $categories->where('slug', $request->category)->first();
+        } elseif ($request->filled('type') && in_array($request->type, ['hogar', 'oficina', 'negocio'])) {
+            $canonicalUrl = route('tienda', ['type' => $request->type]);
+        } else {
+            $canonicalUrl = route('tienda');
+        }
+
+        // No indexar resultados de búsquedas internas ni páginas intermedias de paginación
+        if ($request->filled('search') || (int) $request->input('page', 1) > 1) {
+            $metaRobots = 'noindex, follow';
+        } else {
+            $metaRobots = 'index, follow';
+        }
+
+        return view('frontend.tienda', compact(
+            'products',
+            'categories',
+            'pageBanners',
+            'canonicalUrl',
+            'metaRobots',
+            'activeCategory'
+        ));
     }
 
     public function product($slug)
@@ -107,6 +135,7 @@ class PageController extends Controller
         $recommendedProducts = Product::where('is_active', true)
             ->take(4)
             ->get();
+
         return view('frontend.cart', compact('recommendedProducts'));
     }
 
@@ -144,6 +173,7 @@ class PageController extends Controller
     {
         $faqs = Faq::where('is_active', true)->get();
         $pageBanners = PageBanner::forPage('contacto');
+
         return view('frontend.contact', compact('faqs', 'pageBanners'));
     }
 
@@ -161,7 +191,7 @@ class PageController extends Controller
 
         $year = date('Y');
         $count = Claim::whereYear('created_at', $year)->count() + 1;
-        $claimNumber = 'REV-' . $year . '-' . str_pad((string) $count, 4, '0', STR_PAD_LEFT);
+        $claimNumber = 'REV-'.$year.'-'.str_pad((string) $count, 4, '0', STR_PAD_LEFT);
 
         $claim = Claim::create([
             'claim_number' => $claimNumber,
@@ -177,7 +207,7 @@ class PageController extends Controller
 
         // ── Correos reclamo/queja (Sincrónico) ─────────────────
         try {
-            $company      = Setting::first();
+            $company = Setting::first();
             $companyEmail = $company?->email ?? config('mail.from.address');
 
             Mail::to($claim->email)->send(new ClaimConfirmationMail($claim));
@@ -186,12 +216,12 @@ class PageController extends Controller
                 Mail::to($companyEmail)->send(new ClaimReceivedAdminMail($claim));
             }
         } catch (\Throwable $e) {
-            Log::error('Error correo reclamo ' . $claim->claim_number . ': ' . $e->getMessage());
+            Log::error('Error correo reclamo '.$claim->claim_number.': '.$e->getMessage());
         }
 
         return response()->json([
             'success' => true,
-            'message' => 'Su reclamación ha sido registrada con el código: ' . $claimNumber,
+            'message' => 'Su reclamación ha sido registrada con el código: '.$claimNumber,
             'claim_number' => $claimNumber,
         ]);
     }
@@ -206,18 +236,18 @@ class PageController extends Controller
             'message' => 'required|string',
         ]);
 
-        $quote = \App\Models\Quote::create([
-            'name'    => $request->name,
-            'email'   => $request->email,
-            'phone'   => $request->phone,
+        $quote = Quote::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'phone' => $request->phone,
             'project' => $request->project,
             'message' => $request->message,
-            'status'  => 'pendiente',
+            'status' => 'pendiente',
         ]);
 
         // ── Correos cotización/mensaje (Sincrónico) ─────────────
         try {
-            $company      = Setting::first();
+            $company = Setting::first();
             $companyEmail = $company?->email ?? config('mail.from.address');
 
             Mail::to($quote->email)->send(new QuoteConfirmationMail($quote));
@@ -226,7 +256,7 @@ class PageController extends Controller
                 Mail::to($companyEmail)->send(new QuoteReceivedAdminMail($quote));
             }
         } catch (\Throwable $e) {
-            Log::error('Error correo cotización ' . $quote->id . ': ' . $e->getMessage());
+            Log::error('Error correo cotización '.$quote->id.': '.$e->getMessage());
         }
 
         return response()->json([
@@ -238,12 +268,14 @@ class PageController extends Controller
     public function policies()
     {
         $policies = Policy::all()->keyBy('key');
+
         return view('frontend.policies', compact('policies'));
     }
 
     public function checkout()
     {
         $customer = auth('customers')->user();
+
         return view('frontend.checkout', compact('customer'));
     }
 
@@ -265,17 +297,17 @@ class PageController extends Controller
             'items.*.color' => 'required|string|max:255',
         ]);
 
-        if (!$customer) {
+        if (! $customer) {
             $email = $request->input('email');
             $docNumber = $request->input('document_number');
 
-            $customer = \App\Models\Customer::where('email', $email)
+            $customer = Customer::where('email', $email)
                 ->orWhere('document_number', $docNumber)
                 ->first();
 
-            if (!$customer) {
+            if (! $customer) {
                 // Auto-create guest customer account
-                $customer = \App\Models\Customer::create([
+                $customer = Customer::create([
                     'name' => $request->input('billing_name'),
                     'email' => $email,
                     'phone' => $request->input('phone'),
@@ -287,7 +319,7 @@ class PageController extends Controller
             }
         }
 
-        if (!$customer->is_active) {
+        if (! $customer->is_active) {
             return response()->json(['success' => false, 'message' => 'Su cuenta está inactiva y no puede realizar pedidos.'], 403);
         }
 
@@ -298,7 +330,7 @@ class PageController extends Controller
         foreach ($items as $itemData) {
             $product = Product::findOrFail($itemData['id']);
             $price = $product->promo_price ?? $product->price;
-            if (!$price || $price <= 0) {
+            if (! $price || $price <= 0) {
                 $price = 0.00;
             }
             $qty = intval($itemData['quantity']);
@@ -319,7 +351,7 @@ class PageController extends Controller
         $subtotalDb = $total / 1.18;
         $taxDb = $total - $subtotalDb;
 
-        $orderNumber = 'YIRA-' . date('Ymd') . '-' . strtoupper(Str::random(4));
+        $orderNumber = 'YIRA-'.date('Ymd').'-'.strtoupper(Str::random(4));
 
         $order = \DB::transaction(function () use ($customer, $orderNumber, $request, $subtotalDb, $taxDb, $total, $orderItemsData) {
             $order = Order::create([
@@ -350,7 +382,7 @@ class PageController extends Controller
 
         // ── Correos: Se envían sincrónicamente para evitar que LiteSpeed (cPanel) mate el proceso ───────────
         try {
-            $company      = Setting::first();
+            $company = Setting::first();
             $companyEmail = $company?->email ?? config('mail.from.address');
 
             // 1. Confirmación al cliente
@@ -363,7 +395,7 @@ class PageController extends Controller
                     ->send(new OrderAdminNotificationMail($order));
             }
         } catch (\Throwable $e) {
-            Log::error('Error al enviar correos del pedido ' . $order->order_number . ': ' . $e->getMessage());
+            Log::error('Error al enviar correos del pedido '.$order->order_number.': '.$e->getMessage());
         }
 
         $redirectUrl = auth('customers')->check()
@@ -372,7 +404,7 @@ class PageController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => '¡Pedido registrado con éxito! Nro: ' . $order->order_number,
+            'message' => '¡Pedido registrado con éxito! Nro: '.$order->order_number,
             'order_number' => $order->order_number,
             'redirect_url' => $redirectUrl,
         ]);
@@ -386,11 +418,12 @@ class PageController extends Controller
         $isAdmin = auth('web')->check();
         $isGuestSession = session()->get('last_order_number') === $order->order_number;
 
-        if (!$isOwner && !$isAdmin && !$isGuestSession) {
+        if (! $isOwner && ! $isAdmin && ! $isGuestSession) {
             abort(403, 'No tiene autorización para descargar este comprobante.');
         }
 
         $pdf = Pdf::loadView('pdf.order_pdf', compact('order'));
-        return $pdf->download('comprobante-' . $order->order_number . '.pdf');
+
+        return $pdf->download('comprobante-'.$order->order_number.'.pdf');
     }
 }

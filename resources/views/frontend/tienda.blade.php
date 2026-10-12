@@ -1,6 +1,21 @@
 @extends('frontend.layouts.app')
 
-@section('title', 'Tienda y Catálogos | Yira Inversiones')
+@php
+    $pageTitle = 'Tienda y Catálogos | Yira Inversiones';
+    $pageDescription = 'Catálogo completo de mobiliario y diseño de interiores para hogar y oficina. Sillas ergonómicas, escritorios, mesas y soluciones a medida.';
+    if (!empty($activeCategory)) {
+        $pageTitle = $activeCategory->name . ' | Muebles y Decoración | Yira Inversiones';
+        $pageDescription = 'Catálogo de ' . $activeCategory->name . ' para hogar y oficina. Fabricación artesanal y acabados de alta durabilidad en Lima, Perú.';
+    } elseif (request('type') && in_array(request('type'), ['hogar', 'oficina', 'negocio'])) {
+        $pageTitle = 'Mobiliario para ' . ucfirst(request('type')) . ' | Catálogo Yira Inversiones';
+        $pageDescription = 'Soluciones de mobiliario para ' . request('type') . '. Optimización de espacios, alta ergonomía y resistencia institucional.';
+    }
+@endphp
+
+@section('title', $pageTitle)
+@section('meta_description', $pageDescription)
+@section('canonical', $canonicalUrl ?? route('tienda'))
+@section('meta_robots', $metaRobots ?? 'index, follow')
 
 @section('content')
     @include('frontend.partials._page_hero', [

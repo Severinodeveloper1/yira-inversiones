@@ -10,6 +10,16 @@
     <link rel="icon" type="image/png" href="{{ asset('img/ICON_ROJO.png') }}">
 
     <title>@yield('title', 'Yira Inversiones | Arquitectura y Confort')</title>
+    <meta name="description" content="@yield('meta_description', 'Mobiliario de alta gama para hogar y oficina en Lima, Perú. Diseño ergonómico, fabricación propia y acabados de primera calidad.')">
+    <meta name="robots" content="@yield('meta_robots', 'index, follow')">
+    <link rel="canonical" href="@yield('canonical', url()->current())">
+
+    <!-- Open Graph / Redes Sociales -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="@yield('canonical', url()->current())">
+    <meta property="og:title" content="@yield('title', 'Yira Inversiones | Arquitectura y Confort')">
+    <meta property="og:description" content="@yield('meta_description', 'Mobiliario de alta gama para hogar y oficina en Lima, Perú. Diseño ergonómico, fabricación propia y acabados de primera calidad.')">
+    <meta property="og:image" content="@yield('meta_image', asset('img/LOGO_FONDO_ROJO.png'))">
     <!-- Material Symbols -->
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
         rel="stylesheet">

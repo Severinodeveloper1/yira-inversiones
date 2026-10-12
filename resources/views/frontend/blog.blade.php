@@ -1,6 +1,9 @@
 @extends('frontend.layouts.app')
 
-@section('title', 'Blog | Yira Inversiones')
+@section('title', 'Blog y Tendencias en Mobiliario | Yira Inversiones')
+@section('meta_description', 'Artículos, guías y consejos sobre diseño de interiores, ergonomía en oficinas y tendencias de mobiliario moderno en Perú.')
+@section('canonical', route('blog'))
+@section('meta_robots', (request('page') && (int)request('page') > 1) ? 'noindex, follow' : 'index, follow')
 
 @section('content')
 @include('frontend.partials._page_hero', [

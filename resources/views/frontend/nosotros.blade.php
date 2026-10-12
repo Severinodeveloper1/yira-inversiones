@@ -1,6 +1,9 @@
 @extends('frontend.layouts.app')
 
-@section('title', 'Nosotros | Yira Inversiones')
+@section('title', 'Quiénes Somos | Yira Inversiones')
+@section('meta_description', 'Conoce nuestra trayectoria de más de 25 años en maestría artesanal, ebanistería y fabricación de mobiliario corporativo y residencial de alta gama en Lima.')
+@section('canonical', route('nosotros'))
+@section('meta_robots', 'index, follow')
 
 @section('content')
 @include('frontend.partials._page_hero', [

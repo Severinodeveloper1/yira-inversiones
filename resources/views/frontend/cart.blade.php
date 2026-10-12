@@ -1,6 +1,8 @@
 @extends('frontend.layouts.app')
 
 @section('title', 'Su Carrito | Yira Inversiones')
+@section('meta_robots', 'noindex, nofollow')
+@section('canonical', route('cart'))
 
 @section('content')
 <main class="pt-12 pb-24 max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop min-h-screen">

@@ -1,6 +1,9 @@
 @extends('frontend.layouts.app')
 
 @section('title', 'Contacto y Preguntas Frecuentes | Yira Inversiones')
+@section('meta_description', 'Contáctenos para cotizaciones de mobiliario a medida, soporte en pedidos, asesoría personalizada o consulte nuestras preguntas frecuentes.')
+@section('canonical', route('contact'))
+@section('meta_robots', 'index, follow')
 
 @section('content')
 @include('frontend.partials._page_hero', [

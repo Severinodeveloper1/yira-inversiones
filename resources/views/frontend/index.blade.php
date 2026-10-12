@@ -1,6 +1,9 @@
 @extends('frontend.layouts.app')
 
-@section('title', 'Yira Inversiones | Arquitectura y Confort')
+@section('title', 'Yira Inversiones | Mobiliario de Alta Gama para Hogar y Oficina')
+@section('meta_description', 'Mobiliario de diseño contemporáneo y alta durabilidad para oficinas y residencias en Lima, Perú. Catálogo interactivo de sillas, escritorios, sillones y fabricación propia.')
+@section('canonical', route('home'))
+@section('meta_robots', 'index, follow')
 
 @section('content')
     <!-- Hero Slider -->

@@ -50,8 +50,9 @@ class PageController extends Controller
     public function nosotros()
     {
         $pageBanners = PageBanner::forPage('nosotros');
+        $company     = Setting::first();
 
-        return view('frontend.nosotros', compact('pageBanners'));
+        return view('frontend.nosotros', compact('pageBanners', 'company'));
     }
 
     public function tienda(Request $request)
@@ -87,7 +88,11 @@ class PageController extends Controller
 
         // ── Resolución de Canonical y Robots para SEO ─────────
         $activeCategory = null;
+        $page = (int) $request->input('page', 1);
+        $hasEmptyParams = $request->has('category') && ! $request->filled('category');
+
         if ($request->filled('category')) {
+            // URL canónica apunta siempre a la página 1 (sin ?page=)
             $canonicalUrl = route('tienda', ['category' => $request->category]);
             $activeCategory = $categories->where('slug', $request->category)->first();
         } elseif ($request->filled('type') && in_array($request->type, ['hogar', 'oficina', 'negocio'])) {
@@ -96,8 +101,13 @@ class PageController extends Controller
             $canonicalUrl = route('tienda');
         }
 
-        // No indexar resultados de búsquedas internas ni páginas intermedias de paginación
-        if ($request->filled('search') || (int) $request->input('page', 1) > 1) {
+        // No indexar:
+        // - Resultados de búsquedas internas (?search=)
+        // - Páginas de paginación superiores a 1 (?page=2, page=3…)
+        // - page=1 explícito (es duplicado de la URL base sin parámetro)
+        // - Parámetros vacíos como ?category= o ?type=hogar&category=
+        $isPageOne = $page === 1 && $request->has('page');
+        if ($request->filled('search') || $page > 1 || $isPageOne || $hasEmptyParams) {
             $metaRobots = 'noindex, follow';
         } else {
             $metaRobots = 'index, follow';

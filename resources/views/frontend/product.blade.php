@@ -304,6 +304,15 @@
 
         const cleanPhone = "{{ preg_replace('/[^0-9]/', '', $company->whatsapp_phone ?? $company->phone ?? '51987654321') }}";
         const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+
+        // GA4: Evento de clic en WhatsApp en página de producto (sin datos personales)
+        if (typeof gtag === 'function') {
+            gtag('event', 'whatsapp_click', {
+                event_category: 'contacto',
+                event_label: 'producto_' + productName.substring(0, 50)
+            });
+        }
+
         window.open(whatsappUrl, '_blank');
     }
 </script>

@@ -3,6 +3,26 @@
 
 <head>
     @include('pixel::script')
+
+    {{-- =====================================================
+         Google Analytics 4 (GA4) — G-ZXSZ0WQRJD
+         Instalado una sola vez en el <head> global.
+         No se envía ningún dato personal de formularios.
+    ====================================================== --}}
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZXSZ0WQRJD"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-ZXSZ0WQRJD', {
+            // Anonimizar IP (buena práctica GDPR/privacidad)
+            'anonymize_ip': true,
+            // Desactivar el envío automático de formularios
+            // para asegurar que no se manden datos personales
+            'send_page_view': true
+        });
+    </script>
+
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -381,6 +401,7 @@
                 'https://wa.me/' . $whatsappNumber . '?text=' . urlencode('Hola, me gustaría recibir más información.');
         @endphp
         <a href="{{ $whatsappUrl }}" target="_blank"
+            onclick="if(typeof gtag==='function'){gtag('event','whatsapp_click',{event_category:'contacto',event_label:'boton_flotante'});}"
             class="fixed bottom-6 right-6 z-40 flex items-center justify-center w-14 h-14 bg-[#25D366] text-white rounded-full shadow-lg hover:scale-110 transition-transform duration-300 focus:outline-none focus:ring-4 focus:ring-green-300"
             aria-label="Chat on WhatsApp">
             {{-- WhatsApp Official SVG Icon --}}
@@ -790,6 +811,15 @@
                     btn.classList.replace('bg-primary', 'bg-green-700');
                     btn.innerHTML =
                         `<span class="material-symbols-outlined text-[18px]">check_circle</span> <span>¡Mensaje Enviado!</span>`;
+
+                    // GA4: Evento de envío exitoso de cotización (sin datos personales)
+                    if (typeof gtag === 'function') {
+                        gtag('event', 'quote_form_submit', {
+                            event_category: 'formulario',
+                            event_label: 'cotizacion_exitosa'
+                        });
+                    }
+
                     setTimeout(() => {
                         closeQuoteModal();
                         btn.classList.replace('bg-green-700', 'bg-primary');

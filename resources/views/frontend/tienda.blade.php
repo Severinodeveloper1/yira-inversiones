@@ -1,14 +1,26 @@
 @extends('frontend.layouts.app')
 
 @php
-    $pageTitle = 'Tienda y Catálogos | Yira Inversiones';
+    $pageTitle       = 'Tienda y Catálogos | Yira Inversiones';
     $pageDescription = 'Catálogo completo de mobiliario y diseño de interiores para hogar y oficina. Sillas ergonómicas, escritorios, mesas y soluciones a medida.';
+    $h1Title         = 'Tienda y Catálogos';
+    $seoText         = null;
+
     if (!empty($activeCategory)) {
-        $pageTitle = $activeCategory->name . ' | Muebles y Decoración | Yira Inversiones';
-        $pageDescription = 'Catálogo de ' . $activeCategory->name . ' para hogar y oficina. Fabricación artesanal y acabados de alta durabilidad en Lima, Perú.';
+        // Usar campos SEO si están configurados, si no, generar automáticamente
+        $pageTitle       = filled($activeCategory->meta_title)
+            ? $activeCategory->meta_title
+            : $activeCategory->name . ' | Muebles y Decoración | YIRA Espacios Lima';
+        $pageDescription = filled($activeCategory->meta_description)
+            ? $activeCategory->meta_description
+            : 'Catálogo de ' . $activeCategory->name . ' para hogar y oficina. Fabricación artesanal y acabados de alta durabilidad en Lima, Perú.';
+        $h1Title = $activeCategory->name;
+        $seoText = $activeCategory->seo_text ?? null;
     } elseif (request('type') && in_array(request('type'), ['hogar', 'oficina', 'negocio'])) {
-        $pageTitle = 'Mobiliario para ' . ucfirst(request('type')) . ' | Catálogo Yira Inversiones';
-        $pageDescription = 'Soluciones de mobiliario para ' . request('type') . '. Optimización de espacios, alta ergonomía y resistencia institucional.';
+        $type            = request('type');
+        $pageTitle       = 'Mobiliario para ' . ucfirst($type) . ' | Catálogo YIRA Espacios Lima';
+        $pageDescription = 'Soluciones de mobiliario para ' . $type . ' en Lima. Optimización de espacios, alta ergonomía y resistencia institucional. Fabricación a medida.';
+        $h1Title         = 'Mobiliario para ' . ucfirst($type);
     }
 @endphp
 
@@ -43,7 +55,7 @@
             
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
                 <!-- Title -->
-                <h1 class="font-headline-xl text-headline-lg md:text-headline-xl text-on-surface">Tienda y Catálogos</h1>
+                <h1 class="font-headline-xl text-headline-lg md:text-headline-xl text-on-surface">{{ $h1Title }}</h1>
                 
                 <!-- Search bar -->
                 <form action="{{ route('tienda') }}" method="GET"
@@ -96,6 +108,13 @@
                 </div>
             @endif
         </header>
+
+        {{-- ── Texto SEO de Categoría (visible para Google, discreto para el usuario) ── --}}
+        @if (!empty($seoText))
+            <div class="mb-10 prose prose-sm max-w-none text-on-surface-variant leading-relaxed border-l-4 border-primary/20 pl-5">
+                {!! nl2br(e($seoText)) !!}
+            </div>
+        @endif
 
         <div class="flex flex-col md:flex-row gap-gutter">
             <!-- Right Main Grid -->

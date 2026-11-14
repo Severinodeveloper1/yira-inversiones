@@ -18,6 +18,9 @@ class Category extends Model implements Auditable
         'description',
         'image_path',
         'type',
+        'meta_title',
+        'meta_description',
+        'seo_text',
     ];
 
     protected static function booted()

@@ -49,7 +49,32 @@ class CategoryForm
                             ->columnSpanFull()
                             ->rows(3),
                     ])
-                    ->columns(2)
+                    ->columns(2),
+
+                Section::make('SEO — Posicionamiento en Google')
+                    ->description('Configura cómo aparece esta categoría en los resultados de búsqueda de Google.')
+                    ->collapsed()
+                    ->schema([
+                        TextInput::make('meta_title')
+                            ->label('Título SEO (meta title)')
+                            ->placeholder('Ej: Mesas de Reunión para Oficina | YIRA Espacios Lima')
+                            ->helperText('Máx. 60 caracteres. Si se deja vacío, se usa el nombre de la categoría.')
+                            ->maxLength(60)
+                            ->columnSpanFull(),
+                        TextInput::make('meta_description')
+                            ->label('Meta Descripción')
+                            ->placeholder('Ej: Mesas de reunión con diseño moderno y acabados premium. Fabricación personalizada para oficinas en Lima.')
+                            ->helperText('Máx. 160 caracteres. Texto que aparece bajo el título en Google.')
+                            ->maxLength(160)
+                            ->columnSpanFull(),
+                        Textarea::make('seo_text')
+                            ->label('Texto SEO de Categoría')
+                            ->placeholder('Texto descriptivo visible al inicio de la página de categoría. Ayuda a Google a entender el contenido y mejora el posicionamiento.')
+                            ->helperText('1–3 párrafos. No uses el mismo texto en dos categorías distintas.')
+                            ->rows(5)
+                            ->columnSpanFull(),
+                    ])
+                    ->columns(1),
             ]);
     }
 }

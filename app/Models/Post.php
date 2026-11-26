@@ -14,6 +14,10 @@ class Post extends Model implements Auditable
     protected $fillable = [
         'title',
         'slug',
+        'meta_title',
+        'meta_description',
+        'canonical_url',
+        'meta_robots',
         'content',
         'image_path',
         'published_at',

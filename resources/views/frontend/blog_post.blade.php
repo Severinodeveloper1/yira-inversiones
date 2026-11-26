@@ -3,12 +3,18 @@
 @php
     $postImg = $post->image_path ? asset('storage/' . $post->image_path) : asset('img/LOGO_FONDO_ROJO.png');
     $cleanExcerpt = \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($post->content))), 155);
+
+    // SEO: usar campos configurados o generar automáticamente
+    $seoTitle       = filled($post->meta_title)       ? $post->meta_title       : ($post->title . ' | Blog YIRA Espacios Lima');
+    $seoDescription = filled($post->meta_description) ? $post->meta_description : $cleanExcerpt;
+    $seoCanonical   = filled($post->canonical_url)    ? $post->canonical_url    : route('blog.detail', $post->slug);
+    $seoRobots      = filled($post->meta_robots)      ? $post->meta_robots      : 'index, follow';
 @endphp
 
-@section('title', $post->title . ' | Blog Yira Inversiones')
-@section('meta_description', $cleanExcerpt)
-@section('canonical', route('blog.detail', $post->slug))
-@section('meta_robots', 'index, follow')
+@section('title', $seoTitle)
+@section('meta_description', $seoDescription)
+@section('canonical', $seoCanonical)
+@section('meta_robots', $seoRobots)
 @section('meta_image', $postImg)
 
 @section('content')
